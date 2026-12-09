@@ -23,3 +23,12 @@ filter_to_region <- function(wells, region = study_region()) {
   }
   st_filter(wells, region)
 }
+
+centre_point <- function(centre = edmonton_centre, crs = crs_metric) {
+  st_sfc(st_point(c(centre[["lon"]], centre[["lat"]])), crs = crs_display) |>
+    st_transform(crs)
+}
+
+study_region <- function(radius_km = region_radius_km) {
+  st_buffer(centre_point(), radius_km * 1000)
+}

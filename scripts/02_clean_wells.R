@@ -57,11 +57,16 @@ wells <- wells |>
     location       = Licence_Surface_Location_Label
   )
 
-stopifnot(
-  !anyDuplicated(wells$licence),
-  all(wells$status %in% well_statuses),
-  !any(st_is_empty(wells))
-)
+agent <- validate_wells(wells)
+export_report(agent, filename = file.path(paths$reports, "validation_wells.html"))
+if (!all_passed(agent)) {
+  stop("Well validation failed: see reports/validation_wells.html")
+}
+
+other_share <- mean(wells$status == "Other")
+if (other_share > 0.02) {
+  stop("Unclassified wells above 2%: ", round(100 * other_share, 1), "%")
+}
 
 st_write(wells, file.path(paths$processed, "wells_capital_region.gpkg"),
          delete_dsn = TRUE, quiet = TRUE)

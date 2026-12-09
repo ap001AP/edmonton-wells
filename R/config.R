@@ -27,4 +27,4 @@ well_statuses <- c(
   "Active", "Inactive", "Orphan", "Abandoned", "Reclaimed", "Other"
 )
 
-valid_spud_range <- c(as.Date("1900-01-01"), Sys.Date())
+valid_spud_range <- c(as.Date("1880-01-01"), Sys.Date())

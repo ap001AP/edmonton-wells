@@ -25,3 +25,7 @@ test_that("Edmonton centre is in Alberta", {
 test_that("status vocabulary has no duplicates", {
   expect_equal(length(well_statuses), length(unique(well_statuses)))
 })
+
+test_that("every status has exactly one colour", {
+  expect_setequal(names(status_colours), well_statuses)
+})

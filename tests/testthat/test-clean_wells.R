@@ -86,3 +86,13 @@ test_that("licence mapping handles case, closed and open licences", {
                       "Active", "Active", "Other", "Inactive"))
   expect_true(all(out %in% well_statuses))
 })
+
+test_that("tidy_text keeps spatial data spatial", {
+  sf_df <- sf::st_sf(
+    a = " x ",
+    geometry = sf::st_sfc(sf::st_point(c(0, 0)), crs = crs_metric)
+  )
+  out <- tidy_text(sf_df)
+  expect_s3_class(out, "sf")
+  expect_equal(out$a, "x")
+})

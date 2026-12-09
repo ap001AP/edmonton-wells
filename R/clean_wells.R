@@ -40,9 +40,8 @@ drilled_licence_statuses <- c("abandoned", "reccertified", "recexempt", "suspens
 open_licence_statuses    <- c("issued", "amended", "re-entered")
 
 tidy_text <- function(df) {
-  df |>
-    as_tibble() |>
-    mutate(across(where(is.character), \(x) na_if(trimws(x), "")))
+  if (!inherits(df, "sf")) df <- as_tibble(df)
+  mutate(df, across(where(is.character), \(x) na_if(trimws(x), "")))
 }
 
 parse_compact_date <- function(x) {

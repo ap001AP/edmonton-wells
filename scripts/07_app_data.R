@@ -2,9 +2,9 @@
 # File:    scripts/07_app_data.R
 # Project: Wells Under the City (edmonton-wells)
 # Purpose: Writes compact, display-ready data for the Shiny app
-#          (lat/long, popup text, filter year, draw order) and
-#          copies the shared palette into the app so the
-#          deployed bundle is self-contained.
+#          (lat/long, popup HTML tagged with the well's licence,
+#          filter year, draw order) and copies the shared palette
+#          into the app so the deployed bundle is self-contained.
 # Author:  Abhi Patel
 # ==============================================================
 
@@ -19,20 +19,22 @@ wells_app <- st_read(file.path(paths$processed, "wells_capital_region.gpkg"), qu
   st_transform(crs_display) |>
   mutate(
     spud_year        = as.integer(format(spud_date, "%Y")),
-    spud_year_filter = coalesce(spud_year, 1880L),
+    spud_year_filter = coalesce(spud_year, 0L),
     popup = paste0(
+      "<div class='popup' data-licence='", licence, "'>",
       "<div class='popup-title'>", licensee, "</div>",
-      "<div class='popup-row'>Status: <span class='pill pill-", tolower(status), "' style='background:",
-      status_colours[status], "33; color:", status_colours[status], "'>",
+      "<div class='popup-row'>Status: <span class='pill pill-", tolower(status),
+      "' style='background:", status_colours[status], "33; color:", status_colours[status], "'>",
       toupper(status),
       ifelse(is.na(owa_stage), "", paste0(" (", owa_stage, ")")),
       "</span></div>",
       "<div class='popup-row'>Drilled: <b>",
       ifelse(is.na(spud_date), "unknown", format(spud_date, "%Y-%m-%d")), "</b></div>",
-      "<div class='popup-row'>Licence: <b>", licence, "</b> &middot; ", location, "</div>"
+      "<div class='popup-row'>Licence: <b>", licence, "</b> &middot; ", location, "</div>",
+      "</div>"
     )
   ) |>
-  select(licence, status, spud_year, spud_year_filter, popup) |>
+  select(licence, licensee, status, spud_year, spud_year_filter, popup) |>
   arrange(match(status, draw_order))
 
 city_app <- st_read(file.path(paths$processed, "city_boundary.gpkg"), quiet = TRUE) |>

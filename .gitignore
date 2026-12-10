@@ -1,8 +1,12 @@
 .Rproj.user/
 .Rhistory
 .RData
+.Ruserdata
 .Renviron
+.DS_Store
+
 data/raw/
 data/processed/
+
 rsconnect/
 app/rsconnect/

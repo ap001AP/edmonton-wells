@@ -3,7 +3,8 @@
 # Project: Wells Under the City (edmonton-wells)
 # Purpose: The well map. Data is sent to the browser once; filter
 #          changes are applied client-side through a map proxy so
-#          the map never re-renders or loses its position.
+#          the map never re-renders or loses its position. An open
+#          popup is closed only when its well is filtered out.
 # Author:  Abhi Patel
 # ==============================================================
 
@@ -11,7 +12,7 @@ mod_map_ui <- function(id) {
   maplibreOutput(NS(id, "map"), height = "100%")
 }
 
-mod_map_server <- function(id, wells, city, filters) {
+mod_map_server <- function(id, wells, city, filters, open_popup) {
   moduleServer(id, function(input, output, session) {
     output$map <- renderMaplibre({
       maplibre(
@@ -39,8 +40,12 @@ mod_map_server <- function(id, wells, city, filters) {
     })
     
     observeEvent(filters(), {
+      f <- filters()
+      if (!popup_still_visible(open_popup(), wells, f$status, f$years, f$operators)) {
+        session$sendCustomMessage("close-popups", TRUE)
+      }
       maplibre_proxy("map") |>
-        set_filter("wells", well_filter_expr(filters()$status, filters()$year))
+        set_filter("wells", well_filter_expr(f$status, f$years, f$operators))
     }, ignoreInit = TRUE)
   })
 }

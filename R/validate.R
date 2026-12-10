@@ -49,3 +49,23 @@ validate_orphans <- function(wells) {
     ) |>
     interrogate()
 }
+
+validate_permits <- function(permits, city) {
+  tbl <- permits |>
+    mutate(in_city = lengths(sf::st_intersects(permits, sf::st_buffer(city, 100))) > 0) |>
+    sf::st_drop_geometry() |>
+    mutate(issue_year = as.integer(format(issue_date, "%Y")))
+  
+  create_agent(
+    tbl,
+    tbl_name = "permits_new_homes",
+    label    = "New-home building permits (City of Edmonton)"
+  ) |>
+    rows_distinct(columns = c(row_id)) |>
+    col_vals_not_null(columns = c(issue_date, units_added, nearest_licence)) |>
+    col_vals_gt(columns = c(units_added), value = 0) |>
+    col_vals_equal(columns = c(year), value = vars(issue_year)) |>
+    col_vals_equal(columns = c(in_city), value = TRUE) |>
+    col_vals_in_set(columns = c(period), set = permit_periods) |>
+    interrogate()
+}

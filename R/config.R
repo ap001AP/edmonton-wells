@@ -12,6 +12,9 @@ library(here)
 crs_display <- 4326
 crs_metric  <- 3400
 
+permit_analysis_years   <- 2018:2023
+permit_incomplete_years <- 2025:2026
+
 edmonton_centre  <- c(lon = -113.4938, lat = 53.5461)
 region_radius_km <- 100
 

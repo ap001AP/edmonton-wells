@@ -30,3 +30,24 @@ test_that("app data bundle matches the pipeline", {
   expect_true(all(wells$status %in% names(status_colours)))
   expect_false(anyNA(wells$spud_year_filter))
 })
+
+test_that("status counts include every status and respect the year", {
+  wells <- tibble::tibble(
+    status           = c("Orphan", "Orphan", "Active"),
+    spud_year_filter = c(1950L, 2010L, 1950L)
+  )
+  out <- status_counts(wells, 2000)
+  expect_equal(names(out), names(status_colours))
+  expect_equal(unname(out[c("Orphan", "Active", "Reclaimed")]), c(1L, 1L, 0L))
+})
+
+test_that("KPI tiles agree with the map count", {
+  wells <- tibble::tibble(
+    status           = c("Orphan", "Inactive", "Abandoned", "Active", "Reclaimed"),
+    spud_year_filter = c(1950L, 1960L, 1970L, 1980L, 1990L)
+  )
+  sel <- c("Orphan", "Inactive", "Abandoned", "Active")
+  kpi <- kpi_values(wells, sel, 2026)
+  expect_equal(kpi$shown, count_visible(wells, sel, 2026))
+  expect_equal(kpi$idle, 2)
+})

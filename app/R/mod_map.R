@@ -34,12 +34,8 @@ mod_map_server <- function(id, wells, city, filters) {
           circle_opacity = 0.85,
           popup          = "popup"
         ) |>
-        add_legend(
-          "Well status",
-          values = names(status_colours),
-          colors = unname(status_colours),
-          type   = "categorical"
-        )
+        add_navigation_control(position = "bottom-right") |>
+        add_fullscreen_control(position = "bottom-right")
     })
     
     observeEvent(filters(), {

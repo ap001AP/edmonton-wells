@@ -1,27 +1,215 @@
+/* ==============================================================
+   File:    app/www/styles.css
+   Project: Wells Under the City (edmonton-wells)
+   Purpose: Dark analytics theme: header and KPI tiles, filter
+            panel, status badges, map card, and popups.
+   ============================================================== */
+
 :root {
   color-scheme: dark;
+  --panel: #131B24;
+  --panel-border: #222D3A;
+  --muted: #8A96A8;
+  --orphan: #E24B4A;
+  --active: #1D9E75;
+  --idle: #EF9F27;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--panel-border);
+  background: #0B1118;
+}
+
+.app-title h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.app-subtitle {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.kpi-row {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 8px 16px;
+  min-width: 150px;
+}
+
+.kpi-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.kpi-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.kpi-orphan .kpi-value { color: var(--orphan); }
+.kpi-active .kpi-value { color: var(--active); }
+.kpi-idle   .kpi-value { color: var(--idle); }
+
+.data-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--active);
+  border: 1px solid rgba(29, 158, 117, 0.4);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+.data-pill .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--active);
+}
+
+.filters-panel {
+  background: var(--panel) !important;
+  border-right: 1px solid var(--panel-border);
+}
+
+.panel-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.panel-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+.status-choice {
+  display: inline-flex;
+  align-items: center;
+  width: 230px;
+}
+
+.status-name {
+  flex: 1;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.count-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 1px 10px;
+  min-width: 48px;
+  text-align: center;
+}
+
+.map-card {
+  margin: 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.caption {
+  font-size: 0.78rem;
+  color: var(--muted);
 }
 
 .maplibregl-popup-content {
-  background: #1F2226;
-  color: #E8E6E1;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  background: #131B24;
+  color: #E6EAF0;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
 }
 
 .maplibregl-popup-close-button {
-  color: #E8E6E1;
+  color: #E6EAF0;
+  font-size: 1.1rem;
+  padding: 4px 8px;
 }
 
-.maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: #1F2226; }
-.maplibregl-popup-anchor-top .maplibregl-popup-tip    { border-bottom-color: #1F2226; }
-.maplibregl-popup-anchor-left .maplibregl-popup-tip   { border-right-color: #1F2226; }
-.maplibregl-popup-anchor-right .maplibregl-popup-tip  { border-left-color: #1F2226; }
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: #131B24; }
+.maplibregl-popup-anchor-top .maplibregl-popup-tip    { border-bottom-color: #131B24; }
+.maplibregl-popup-anchor-left .maplibregl-popup-tip   { border-right-color: #131B24; }
+.maplibregl-popup-anchor-right .maplibregl-popup-tip  { border-left-color: #131B24; }
 
-.well-count-label {
-  font-size: 0.9rem;
-  font-weight: 400;
-  opacity: 0.7;
+.popup-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.popup-row {
+  color: var(--muted);
+}
+
+.popup-row b {
+  color: #E6EAF0;
+  font-weight: 500;
+}
+
+.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 1px 8px;
+  margin-left: 4px;
+}
+
+.badge-reclaimed,
+.pill-reclaimed {
+  color: #B4B2A9 !important;
+  background: rgba(180, 178, 169, 0.14) !important;
+}
+
+.popup-title {
+  padding-right: 20px;
+}
+
+.maplibregl-ctrl-group {
+  background: #131B24 !important;
+  border: 1px solid #222D3A;
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid #222D3A;
+}
+
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1) brightness(0.85);
 }

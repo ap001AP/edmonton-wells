@@ -21,11 +21,15 @@ wells_app <- st_read(file.path(paths$processed, "wells_capital_region.gpkg"), qu
     spud_year        = as.integer(format(spud_date, "%Y")),
     spud_year_filter = coalesce(spud_year, 1880L),
     popup = paste0(
-      "<b>", licensee, "</b><br>",
-      "Status: ", status,
-      ifelse(is.na(owa_stage), "", paste0(" (", owa_stage, ")")), "<br>",
-      "Drilled: ", ifelse(is.na(spud_date), "unknown", format(spud_date, "%Y-%m-%d")), "<br>",
-      "Licence: ", licence, " &middot; ", location
+      "<div class='popup-title'>", licensee, "</div>",
+      "<div class='popup-row'>Status: <span class='pill pill-", tolower(status), "' style='background:",
+      status_colours[status], "33; color:", status_colours[status], "'>",
+      toupper(status),
+      ifelse(is.na(owa_stage), "", paste0(" (", owa_stage, ")")),
+      "</span></div>",
+      "<div class='popup-row'>Drilled: <b>",
+      ifelse(is.na(spud_date), "unknown", format(spud_date, "%Y-%m-%d")), "</b></div>",
+      "<div class='popup-row'>Licence: <b>", licence, "</b> &middot; ", location, "</div>"
     )
   ) |>
   select(licence, status, spud_year, spud_year_filter, popup) |>

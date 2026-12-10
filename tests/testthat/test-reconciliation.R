@@ -21,3 +21,16 @@ test_that("golden wells match hand-verified values", {
   expect_equal(got$location,       golden$location)
   expect_equal(got$status,         golden$expected_status)
 })
+
+test_that("SQL status counts match the R pipeline", {
+  skip_if_not(file.exists(db_path()), "database not built")
+  r_counts <- sf::st_read(file.path(paths$processed, "wells_capital_region.gpkg"), quiet = TRUE) |>
+    sf::st_drop_geometry() |>
+    dplyr::count(status)
+  
+  con <- connect_db()
+  withr::defer(DBI::dbDisconnect(con, shutdown = TRUE))
+  sql_counts <- run_sql(con, "well_status_counts")
+  
+  expect_equal(sql_counts$wells[match(r_counts$status, sql_counts$status)], r_counts$n)
+})

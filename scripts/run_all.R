@@ -9,7 +9,10 @@
 
 pipeline <- c(
   "02_clean_wells.R",
-  "03_clean_orphans.R"
+  "03_clean_orphans.R",
+  "04_city_layers.R",
+  "05_build_db.R",
+  "06_analysis.R"
 )
 
 for (step in pipeline) {

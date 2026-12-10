@@ -1,0 +1,7 @@
+"metric","value","description"
+"wells_total",30651,"Drilled oil and gas wells within 100 km of Edmonton"
+"orphan_wells",2503,"Current orphan wells (OWA inventory, not closed)"
+"idle_to_active_ratio",1.51,"Inactive or orphan wells per active well"
+"homes_permits_near_wells",990,"New-home permits 2018-2023 within 100 m of a well"
+"homes_units_near_wells",1271,"New housing units 2018-2023 within 100 m of a well"
+"wells_in_city",548,"Wells inside City of Edmonton limits"

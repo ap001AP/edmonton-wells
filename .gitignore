@@ -4,3 +4,5 @@
 .Renviron
 data/raw/
 data/processed/
+rsconnect/
+app/rsconnect/

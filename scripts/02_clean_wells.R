@@ -68,7 +68,7 @@ if (other_share > 0.02) {
   stop("Unclassified wells above 2%: ", round(100 * other_share, 1), "%")
 }
 
-st_write(wells, file.path(paths$processed, "wells_capital_region.gpkg"),
+st_write(wells, file.path(paths$processed, "wells_st37.gpkg"),
          delete_dsn = TRUE, quiet = TRUE)
 
 print(funnel)

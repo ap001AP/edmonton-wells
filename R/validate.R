@@ -34,3 +34,18 @@ validate_wells <- function(wells) {
     col_vals_lte(columns = c(dist_km), value = region_radius_km) |>
     interrogate()
 }
+
+validate_orphans <- function(wells) {
+  create_agent(
+    sf::st_drop_geometry(wells),
+    tbl_name = "wells_with_orphans",
+    label    = "Capital Region wells joined to OWA inventory"
+  ) |>
+    col_vals_in_set(columns = c(owa_stage), set = c(owa_stage_levels, NA)) |>
+    col_vals_in_set(
+      columns       = c(owa_stage),
+      set           = owa_current_stages,
+      preconditions = \(x) dplyr::filter(x, status == "Orphan")
+    ) |>
+    interrogate()
+}

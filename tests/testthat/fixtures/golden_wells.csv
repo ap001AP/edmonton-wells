@@ -2,6 +2,6 @@ licence,licensee,licence_status,location,expected_status,source,checked_on,notes
 X0000428,Geological Survey Of Canada,RecExempt,10-12-058-17W4,Reclaimed,AER OneStop Map Viewer,2026-12-09,Dominion Gov't Victoria well (1897); viewer symbol Abandoned
 0109033,AlphaBow Energy Ltd.,Abandoned,11-25-055-15W4,Abandoned,AER OneStop Map Viewer,2026-12-09,Gas; symbol Abandoned Gas; originally OMERS Energy Wildon
 0341098,Ember Resources Inc.,Amended,08-23-043-22W4,Active,AER OneStop Map Viewer,2026-12-09,Coalbed methane (fluid code 22); symbol Gas; strings FLOWING
-0329133,AlphaBow Energy Ltd.,Suspension,02-10-057-16W4,Inactive,AER OneStop Map Viewer,2026-12-09,Symbol Suspended Gas; sour; OWA care since 2023 not shown in viewer - re-check after orphan join
+0329133,AlphaBow Energy Ltd.,Suspension,02-10-057-16W4,Inactive,AER OneStop Map Viewer,2026-12-09,Symbol Suspended Gas; sour; under OWA care since 2023 but confirmed NOT in OWA orphan inventory (Dec 2026)
 0522414,Baytex Energy Ltd.,Amended,06-05-045-02W5,Other,AER OneStop Map Viewer,2026-12-09,KNOWN LIMITATION: viewer symbol Oil (in service) but ST37 snapshot has no reported mode yet - reporting lag
 0113982,Murphy Oil Company Ltd.,RecCertified,08-05-056-02W5,Reclaimed,AER OneStop Map Viewer,2026-12-09,Viewer symbol Abandoned (viewer does not distinguish reclaimed)

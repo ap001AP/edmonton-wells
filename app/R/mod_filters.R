@@ -1,10 +1,12 @@
 # ==============================================================
 # File:    app/R/mod_filters.R
 # Project: Wells Under the City (edmonton-wells)
-# Purpose: Sidebar controls: status checkboxes with live count
-#          badges, a drilled-year histogram over a range slider
-#          with play/pause, operator search, Clear filters, and
-#          GeoJSON download of the filtered wells.
+# Purpose: Sidebar filter sections, in order: status checkboxes
+#          with live count badges; drilled-year histogram, range
+#          slider and play/pause (animates within the selected
+#          window and resumes after a pause); operator search
+#          (dropdown floats over the page); data source with
+#          Clear filters and GeoJSON download.
 # Author:  Abhi Patel
 # ==============================================================
 
@@ -12,42 +14,69 @@ mod_filters_ui <- function(id, years) {
   ns <- NS(id)
   statuses <- rev(status_draw_order)
   tagList(
-    div(class = "panel-label", "Well status"),
-    checkboxGroupInput(
-      ns("status"), NULL,
-      choiceNames = lapply(statuses, \(s) {
-        col <- status_colours[[s]]
-        tags$span(
-          class = "status-choice",
-          tags$span(class = "swatch", style = paste0("background:", col)),
-          tags$span(class = "status-name", s),
+    div(
+      class = "filter-section",
+      div(class = "panel-label", "Well status"),
+      checkboxGroupInput(
+        ns("status"), NULL, width = "100%",
+        choiceNames = lapply(statuses, \(s) {
+          col <- status_colours[[s]]
           tags$span(
-            class = paste0("count-badge badge-", tolower(s)),
-            style = paste0("background:", col, "33; color:", col),
-            textOutput(ns(paste0("n_", s)), inline = TRUE)
+            class = "status-choice",
+            tags$span(class = "swatch", style = paste0("background:", col)),
+            tags$span(class = "status-name", s),
+            tags$span(
+              class = paste0("count-badge badge-", tolower(s)),
+              style = paste0("background:", col, "33; color:", col),
+              textOutput(ns(paste0("n_", s)), inline = TRUE)
+            )
           )
-        )
-      }),
-      choiceValues = statuses,
-      selected     = statuses
-    ),
-    div(class = "panel-label", "Drilled year range"),
-    uiOutput(ns("hist")),
-    sliderInput(
-      ns("years"), NULL,
-      min = years[1], max = years[2], value = years,
-      step = 1, sep = "", ticks = FALSE
-    ),
-    actionButton(ns("play"), "Play", icon = icon("play"), class = "btn-play"),
-    div(class = "panel-label", "Operator / licensee"),
-    selectizeInput(
-      ns("operators"), NULL, choices = NULL, multiple = TRUE,
-      options = list(placeholder = "All operators (e.g. Long Run Exploration Ltd.)")
+        }),
+        choiceValues = statuses,
+        selected     = statuses
+      )
     ),
     div(
-      class = "filter-actions",
-      actionButton(ns("clear"), "Clear filters", icon = icon("xmark")),
-      downloadButton(ns("download"), "Download GeoJSON")
+      class = "filter-section",
+      div(
+        class = "section-head",
+        div(class = "panel-label", "Drilled year range"),
+        actionButton(ns("play"), NULL, icon = icon("play"),
+                     class = "btn-icon", title = "Play the selected years")
+      ),
+      uiOutput(ns("hist")),
+      sliderInput(
+        ns("years"), NULL,
+        min = years[1], max = years[2], value = years,
+        step = 1, sep = "", ticks = FALSE, width = "100%"
+      ),
+      uiOutput(ns("range_labels"))
+    ),
+    div(
+      class = "filter-section",
+      div(class = "panel-label", "Operator / licensee"),
+      selectizeInput(
+        ns("operators"), NULL, choices = NULL, multiple = TRUE, width = "100%",
+        options = list(
+          placeholder    = "All operators (e.g. Long Run)",
+          dropdownParent = "body",
+          render         = I(
+            "{ item: function(item, escape) { return '<div>' + escape(item.value) + '</div>'; } }"
+          )
+        )
+      )
+    ),
+    div(
+      class = "filter-section",
+      div(class = "panel-label", "Data source"),
+      p(class = "caption",
+        "Alberta Energy Regulator ST37 & Orphan Well Association (Dec 2026). ",
+        "Not affiliated with the City of Edmonton or the AER."),
+      div(
+        class = "filter-actions",
+        actionButton(ns("clear"), "Clear filters", icon = icon("xmark")),
+        downloadButton(ns("download"), "Download GeoJSON")
+      )
     )
   )
 }
@@ -60,7 +89,8 @@ mod_filters_server <- function(id, wells) {
     op_counts  <- sort(table(wells$licensee), decreasing = TRUE)
     op_choices <- setNames(
       names(op_counts),
-      paste0(names(op_counts), " (", format(as.integer(op_counts), big.mark = ","), ")")
+      paste0(names(op_counts), " (",
+             format(as.integer(op_counts), big.mark = ",", trim = TRUE), ")")
     )
     updateSelectizeInput(session, "operators", choices = op_choices, server = TRUE)
     
@@ -95,37 +125,60 @@ mod_filters_server <- function(id, wells) {
       )
     })
     
-    playing <- reactiveVal(FALSE)
+    output$range_labels <- renderUI({
+      req(input$years)
+      div(class = "range-labels", span(input$years[1]), span(input$years[2]))
+    })
+    
+    play <- reactiveValues(on = FALSE, paused = FALSE, start = NULL, end = NULL, year = NULL)
     
     set_play_button <- function(on) {
-      updateActionButton(session, "play",
-                         label = if (on) "Pause" else "Play",
-                         icon  = icon(if (on) "pause" else "play"))
+      updateActionButton(session, "play", icon = icon(if (on) "pause" else "play"))
+    }
+    
+    stop_playing <- function(paused = FALSE) {
+      play$on     <- FALSE
+      play$paused <- paused
+      set_play_button(FALSE)
     }
     
     observeEvent(input$play, {
-      if (!playing() && input$years[2] >= year_limits[2]) {
-        updateSliderInput(session, "years", value = c(input$years[1], input$years[1]))
+      if (play$on) {
+        stop_playing(paused = TRUE)
+        return()
       }
-      playing(!playing())
-      set_play_button(playing())
+      
+      resuming <- isTRUE(play$paused) &&
+        isTRUE(all(input$years == c(play$start, play$year)))
+      
+      if (!resuming) {
+        window     <- play_window(input$years, year_limits)
+        play$start <- window[1]
+        play$end   <- window[2]
+        play$year  <- window[1]
+        updateSliderInput(session, "years", value = c(window[1], window[1]))
+      }
+      
+      play$paused <- FALSE
+      play$on     <- TRUE
+      set_play_button(TRUE)
     })
     
     observe({
-      req(playing())
+      req(play$on)
       invalidateLater(120)
-      yrs <- isolate(input$years)
-      if (yrs[2] >= year_limits[2]) {
-        playing(FALSE)
-        set_play_button(FALSE)
-      } else {
-        updateSliderInput(session, "years", value = c(yrs[1], yrs[2] + 1))
-      }
+      isolate({
+        if (play$year >= play$end) {
+          stop_playing()
+        } else {
+          play$year <- play$year + 1
+          updateSliderInput(session, "years", value = c(play$start, play$year))
+        }
+      })
     })
     
     observeEvent(input$clear, {
-      playing(FALSE)
-      set_play_button(FALSE)
+      stop_playing()
       updateCheckboxGroupInput(session, "status", selected = all_statuses)
       updateSliderInput(session, "years", value = year_limits)
       updateSelectizeInput(session, "operators", choices = op_choices,

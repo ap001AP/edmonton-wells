@@ -5,6 +5,7 @@
 #          drilled-year range, operator), implemented once in R
 #          for counts, downloads and popup visibility, and
 #          mirrored as a MapLibre expression for the browser.
+#          Also defines the play window for the timeline.
 #          Wells with no known spud year are always shown.
 # Author:  Abhi Patel
 # ==============================================================
@@ -29,6 +30,10 @@ count_visible <- function(wells, statuses, years, operators = character(0)) {
 
 popup_still_visible <- function(licence, wells, statuses, years, operators = character(0)) {
   is.null(licence) || licence %in% filter_wells(wells, statuses, years, operators)$licence
+}
+
+play_window <- function(years, year_limits) {
+  if (years[2] > years[1]) c(years[1], years[2]) else c(years[1], year_limits[2])
 }
 
 well_filter_expr <- function(statuses, years, operators = character(0)) {

@@ -2,11 +2,11 @@
 # File:    app/app.R
 # Project: Wells Under the City (edmonton-wells)
 # Purpose: Shiny dashboard: header with live KPI tiles, filter
-#          sidebar (status, year range, operator), the well map,
-#          and a floating insights panel. All numbers are
-#          computed from the data and the current filters.
-#          Static assets are cache-busted; busy indicators are
-#          off because every output updates in milliseconds.
+#          sidebar (status, year range, operator, data source),
+#          the well map, and a floating insights panel. All
+#          numbers are computed from the data and the current
+#          filters. Static assets are cache-busted; busy
+#          indicators are off because outputs update instantly.
 # Author:  Abhi Patel
 # ==============================================================
 
@@ -68,15 +68,14 @@ ui <- page_fillable(
   layout_sidebar(
     border = FALSE,
     sidebar = sidebar(
-      width = 320,
-      class = "filters-panel",
+      width   = 320,
+      open    = "always",
+      bg      = "#131B24",
+      padding = c(18, 20),
+      gap     = 0,
+      class   = "filters-panel",
       div(class = "panel-title", "Filters & analytics"),
-      mod_filters_ui("filters", years),
-      hr(),
-      div(class = "panel-label", "Data source"),
-      p(class = "caption",
-        "Alberta Energy Regulator ST37 and Orphan Well Association (Dec 2026). ",
-        "Not affiliated with the City of Edmonton or the AER.")
+      mod_filters_ui("filters", years)
     ),
     card(
       full_screen = TRUE,

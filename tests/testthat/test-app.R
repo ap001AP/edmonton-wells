@@ -2,10 +2,10 @@
 # File:    tests/testthat/test-app.R
 # Project: Wells Under the City (edmonton-wells)
 # Purpose: Tests the app's single filter definition: browser
-#          expression, R filtering, popup visibility, badge and
-#          KPI counts, the drilled-year histogram, decade and
-#          status-breakdown panels, unknown-year handling, and
-#          the consistency of the app data bundle.
+#          expression, R filtering, popup visibility, the play
+#          window, badge and KPI counts, the drilled-year
+#          histogram, decade and status-breakdown panels,
+#          unknown-year handling, and the app data bundle.
 # Author:  Abhi Patel
 # ==============================================================
 
@@ -38,6 +38,11 @@ test_that("a popup stays open only while its well is still shown", {
   expect_true(popup_still_visible("4", wells, "Reclaimed", c(1900, 2026)))
   expect_false(popup_still_visible("1", wells, "Reclaimed", c(1900, 2026)))
   expect_true(popup_still_visible(NULL, wells, character(0), c(1900, 2026)))
+})
+
+test_that("play runs within the selected window, or to the end from a single year", {
+  expect_equal(play_window(c(1947, 2006), c(1897, 2026)), c(1947, 2006))
+  expect_equal(play_window(c(1990, 1990), c(1897, 2026)), c(1990, 2026))
 })
 
 test_that("status counts cover every status and keep unknown-year wells", {

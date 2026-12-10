@@ -5,6 +5,7 @@
 #          changes are applied client-side through a map proxy so
 #          the map never re-renders or loses its position. An open
 #          popup is closed only when its well is filtered out.
+#          Reclaimed wells are drawn softer so they recede.
 # Author:  Abhi Patel
 # ==============================================================
 
@@ -32,7 +33,10 @@ mod_map_server <- function(id, wells, city, filters, open_popup) {
                                       stops  = unname(status_colours)),
           circle_radius  = interpolate(property = "zoom",
                                        values = c(7, 14), stops = c(1.5, 7)),
-          circle_opacity = 0.85,
+          circle_opacity = match_expr("status",
+                                      values  = "Reclaimed",
+                                      stops   = 0.45,
+                                      default = 0.85),
           popup          = "popup"
         ) |>
         add_navigation_control(position = "bottom-right") |>

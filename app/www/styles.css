@@ -1,10 +1,11 @@
 /* ==============================================================
    File:    app/www/styles.css
    Project: Wells Under the City (edmonton-wells)
-   Purpose: Dark analytics theme: header and KPI tiles, filter
-            panel, status badges, histogram and slider, operator
-            search, action buttons, map card, insights panel,
-            controls, popups.
+   Purpose: Dark analytics theme: header and KPI tiles, fixed-
+            width filter panel sections, status badges, histogram
+            and slider, operator search with a dropdown matched to
+            the input width, action buttons, map card, insights
+            panel, controls, popups.
    ============================================================== */
 
 :root {
@@ -110,11 +111,25 @@ body {
   background: var(--bg);
 }
 
-.filters-panel {
+.bslib-sidebar-layout > .sidebar.filters-panel {
   margin: 12px 0 12px 12px;
-  background: var(--panel) !important;
+  overflow: hidden;
   border: 1px solid var(--panel-border);
   border-radius: 12px;
+}
+
+.filters-panel > .sidebar-content {
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.filters-panel > .sidebar-content::-webkit-scrollbar {
+  display: none;
+}
+
+.bslib-sidebar-resize-handle {
+  display: none !important;
 }
 
 .map-card {
@@ -128,11 +143,10 @@ body {
   position: relative;
 }
 
-/* ---------- Sidebar text ---------- */
+/* ---------- Sidebar sections ---------- */
 
 .panel-title {
-  margin-bottom: 4px;
-  padding-bottom: 12px;
+  padding-bottom: 14px;
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -140,22 +154,48 @@ body {
   border-bottom: 1px solid var(--panel-border);
 }
 
+.filter-section {
+  padding: 14px 0;
+}
+
+.filter-section + .filter-section {
+  border-top: 1px solid var(--panel-border);
+}
+
+.filter-section:last-child {
+  padding-bottom: 0;
+}
+
+.filter-section .form-group,
+.filter-section .shiny-input-container {
+  margin-bottom: 0;
+}
+
 .panel-label {
-  margin: 16px 0 8px;
+  margin: 0 0 10px;
   font-size: 0.72rem;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
-.caption {
-  font-size: 0.78rem;
-  color: var(--muted);
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
 }
 
-.filters-panel hr {
-  border-color: var(--panel-border);
-  opacity: 1;
+.section-head .panel-label {
+  margin: 0;
+}
+
+.caption {
+  margin: 0 0 12px;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
 /* ---------- Status checkboxes and badges ---------- */
@@ -165,8 +205,12 @@ body {
   align-items: center;
   gap: 10px;
   min-height: 0;
-  margin: 0 0 8px 0;
+  margin: 0 0 7px 0;
   padding-left: 0 !important;
+}
+
+.shiny-input-checkboxgroup .shiny-options-group > div:last-child {
+  margin-bottom: 0;
 }
 
 .shiny-input-checkboxgroup .shiny-options-group label {
@@ -177,6 +221,7 @@ body {
   width: 100%;
   margin: 0;
   padding-left: 0 !important;
+  font-size: 0.9rem;
   cursor: pointer;
 }
 
@@ -220,26 +265,41 @@ body {
 .count-badge {
   min-width: 52px;
   padding: 1px 10px;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 600;
   text-align: center;
   border-radius: 999px;
 }
 
-.badge-reclaimed,
-.pill-reclaimed {
-  color: #B4B2A9 !important;
-  background: rgba(180, 178, 169, 0.14) !important;
+/* ---------- Histogram, year slider, play ---------- */
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 0.75rem;
+  color: var(--text);
+  background: var(--panel-raised);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
 }
 
-/* ---------- Histogram and year slider ---------- */
+.btn-icon:hover {
+  color: #FFFFFF;
+  background: #22303F;
+}
 
 .hist-bars {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 1px;
-  height: 52px;
-  margin: 4px 0 -8px;
+  height: 46px;
+  margin: 0 0 -24px;
+  padding: 0 8px;
 }
 
 .hist-bars .bar {
@@ -251,6 +311,14 @@ body {
 
 .hist-bars .bar.in {
   background: var(--accent);
+}
+
+.irs--shiny .irs-from,
+.irs--shiny .irs-to,
+.irs--shiny .irs-single,
+.irs--shiny .irs-min,
+.irs--shiny .irs-max {
+  display: none;
 }
 
 .irs--shiny .irs-line {
@@ -274,47 +342,30 @@ body {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
-.irs--shiny .irs-from,
-.irs--shiny .irs-to,
-.irs--shiny .irs-single {
-  font-size: 0.72rem;
-  color: var(--text);
-  background: var(--panel-raised);
-}
-
-.irs--shiny .irs-min,
-.irs--shiny .irs-max {
-  font-size: 0.72rem;
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 0.75rem;
   color: var(--muted);
-  background: transparent;
-}
-
-.btn-play {
-  width: 100%;
-  margin: 4px 0 8px;
-  padding: 4px 14px;
-  font-size: 0.8rem;
-  color: var(--text);
-  background: var(--panel-raised);
-  border: 1px solid var(--panel-border);
-}
-
-.btn-play:hover {
-  color: #FFFFFF;
-  background: #22303F;
 }
 
 /* ---------- Operator search ---------- */
 
 .selectize-input,
 .selectize-input.focus {
+  min-height: 36px;
+  padding: 7px 10px;
+  font-size: 0.82rem;
   color: var(--text) !important;
   background: var(--bg) !important;
   border-color: var(--panel-border) !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
 }
 
 .selectize-input input {
+  font-size: 0.82rem !important;
   color: var(--text) !important;
 }
 
@@ -325,9 +376,27 @@ body {
 }
 
 .selectize-dropdown {
+  z-index: 2000;
+  width: 0 !important;
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 0.82rem;
   color: var(--text);
   background: var(--panel);
-  border-color: var(--panel-border);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.selectize-dropdown-content {
+  max-height: 260px;
+}
+
+.selectize-dropdown .option {
+  padding: 6px 10px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .selectize-dropdown .active {
@@ -340,17 +409,17 @@ body {
 .filter-actions {
   display: flex;
   gap: 8px;
-  margin-top: 16px;
 }
 
 .filter-actions .btn {
   flex: 1;
-  padding: 6px 8px;
+  padding: 7px 8px;
   font-size: 0.8rem;
   white-space: nowrap;
   color: var(--text);
   background: transparent;
   border: 1px solid var(--panel-border);
+  border-radius: 8px;
 }
 
 .filter-actions .btn:hover {

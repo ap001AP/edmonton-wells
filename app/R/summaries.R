@@ -8,14 +8,15 @@
 # Author:  Abhi Patel
 # ==============================================================
 
-status_counts <- function(wells, years, operators = character(0)) {
-  visible <- filter_wells(wells, names(status_colours), years, operators)
+status_counts <- function(wells, years, operators = character(0), include_unknown = TRUE) {
+  visible <- filter_wells(wells, names(status_colours), years, operators, include_unknown)
   counts  <- table(factor(visible$status, levels = names(status_colours)))
   setNames(as.integer(counts), names(counts))
 }
 
-kpi_values <- function(wells, statuses, years, operators = character(0)) {
-  n <- status_counts(wells, years, operators)[statuses]
+kpi_values <- function(wells, statuses, years, operators = character(0),
+                       include_unknown = TRUE) {
+  n <- status_counts(wells, years, operators, include_unknown)[statuses]
   list(
     shown  = sum(n),
     orphan = sum(n[names(n) == "Orphan"]),

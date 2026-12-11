@@ -3,10 +3,9 @@
 # Project: Wells Under the City (edmonton-wells)
 # Purpose: Sidebar filter sections, in order: status checkboxes
 #          with live count badges; drilled-year histogram, range
-#          slider and play/pause (animates within the selected
-#          window and resumes after a pause); operator search
-#          (dropdown floats over the page); data source with
-#          Clear filters and GeoJSON download. Applies filter
+#          slider and play/pause; operator search; map layer
+#          switches (new homes, unknown drill years); data source
+#          with Clear filters and GeoJSON download. Applies filter
 #          presets sent by story mode.
 # Author:  Abhi Patel
 # ==============================================================
@@ -69,10 +68,24 @@ mod_filters_ui <- function(id, years) {
     ),
     div(
       class = "filter-section",
+      div(class = "panel-label", "Map layers"),
+      input_switch(
+        ns("homes"),
+        tags$span(
+          class = "layer-label",
+          tags$span(class = "swatch", style = paste0("background:", permit_colour)),
+          "New Homes (2018-2023)"
+        ),
+        value = FALSE
+      ),
+      input_switch(ns("unknown"), "Wells With Unknown Drill Year", value = TRUE)
+    ),
+    div(
+      class = "filter-section",
       div(class = "panel-label", "Data source"),
       p(class = "caption",
-        "Alberta Energy Regulator ST37 & Orphan Well Association (Dec 2026). ",
-        "Not affiliated with the City of Edmonton or the AER."),
+        "Alberta Energy Regulator ST37, Orphan Well Association & City of Edmonton ",
+        "(Dec 2026). Not affiliated with the City of Edmonton or the AER."),
       div(
         class = "filter-actions",
         actionButton(ns("clear"), "Clear filters", icon = icon("xmark")),
@@ -98,10 +111,14 @@ mod_filters_server <- function(id, wells, preset = reactiveVal(NULL)) {
     state <- reactive(list(
       status    = input$status %||% character(0),
       years     = input$years,
-      operators = input$operators %||% character(0)
+      operators = input$operators %||% character(0),
+      unknown   = input$unknown %||% TRUE,
+      homes     = input$homes %||% FALSE
     ))
     
-    counts <- reactive(status_counts(wells, state()$years, state()$operators))
+    counts <- reactive(
+      status_counts(wells, state()$years, state()$operators, state()$unknown)
+    )
     
     for (s in names(status_colours)) {
       local({
@@ -143,12 +160,14 @@ mod_filters_server <- function(id, wells, preset = reactiveVal(NULL)) {
       set_play_button(FALSE)
     }
     
-    apply_filters <- function(status, years, operators) {
+    apply_filters <- function(status, years, operators, unknown = TRUE, homes = FALSE) {
       stop_playing()
       updateCheckboxGroupInput(session, "status", selected = status)
       updateSliderInput(session, "years", value = years)
       updateSelectizeInput(session, "operators", choices = op_choices,
                            selected = operators, server = TRUE)
+      update_switch("unknown", value = unknown, session = session)
+      update_switch("homes", value = homes, session = session)
     }
     
     observeEvent(input$play, {
@@ -187,18 +206,20 @@ mod_filters_server <- function(id, wells, preset = reactiveVal(NULL)) {
     })
     
     observeEvent(input$clear, {
-      apply_filters(all_statuses, year_limits, character(0))
+      apply_filters(all_statuses, year_limits, character(0), unknown = TRUE, homes = FALSE)
     })
     
     observeEvent(preset(), {
       p <- preset()
-      apply_filters(p$status, p$years, p$operators)
+      apply_filters(p$status, p$years, p$operators,
+                    unknown = p$unknown %||% TRUE, homes = p$homes %||% FALSE)
     }, ignoreNULL = TRUE)
     
     output$download <- downloadHandler(
       filename = function() paste0("edmonton-wells-", Sys.Date(), ".geojson"),
       content  = function(file) {
-        out <- filter_wells(wells, state()$status, state()$years, state()$operators)
+        f   <- state()
+        out <- filter_wells(wells, f$status, f$years, f$operators, f$unknown)
         sf::st_write(out[, c("licence", "licensee", "status", "spud_year")],
                      file, driver = "GeoJSON", quiet = TRUE)
       }

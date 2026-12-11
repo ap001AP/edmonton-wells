@@ -1,9 +1,10 @@
 # ==============================================================
 # File:    app/R/mod_insights.R
 # Project: Wells Under the City (edmonton-wells)
-# Purpose: Floating panel over the map: wells drilled per decade
-#          stacked by today's status, and the status breakdown of
-#          the current selection. Both follow every filter.
+# Purpose: Floating, collapsible panel over the map: wells drilled
+#          per decade stacked by today's status, and the status
+#          breakdown of the current selection. Both follow every
+#          filter, including the unknown-drill-year switch.
 # Author:  Abhi Patel
 # ==============================================================
 
@@ -11,6 +12,12 @@ mod_insights_ui <- function(id) {
   ns <- NS(id)
   div(
     class = "insights-panel",
+    tags$button(
+      type = "button", class = "insights-toggle", title = "Show or hide charts",
+      onclick = "this.closest('.insights-panel').classList.toggle('collapsed')",
+      icon("chevron-down")
+    ),
+    span(class = "insights-collapsed-label", "Charts"),
     div(
       class = "insight insight-wide",
       div(class = "insight-title", "Drilled per decade, by status today"),
@@ -31,7 +38,7 @@ mod_insights_server <- function(id, wells, filters) {
     
     visible <- reactive({
       f <- filters()
-      filter_wells(wells, f$status, f$years, f$operators)
+      filter_wells(wells, f$status, f$years, f$operators, f$unknown)
     })
     
     output$decades <- renderUI({

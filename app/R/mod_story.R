@@ -3,8 +3,9 @@
 # Project: Wells Under the City (edmonton-wells)
 # Purpose: Story mode: numbered stop buttons and a Full view
 #          reset over the map, plus a caption card with Next.
-#          Each stop sets a filter preset and a camera target,
-#          which the filter and map modules apply.
+#          Each stop sets a filter preset (including map layers)
+#          and a camera target with highlighted wells, which the
+#          filter and map modules apply.
 # Author:  Abhi Patel
 # ==============================================================
 
@@ -32,9 +33,10 @@ mod_story_server <- function(id, stops, preset, camera, year_limits, home_view) 
     go_to <- function(i) {
       s <- stops[[i]]
       current(i)
-      preset(list(status = s$status, years = s$years,
-                  operators = s$operators, at = Sys.time()))
-      camera(list(center = s$center, zoom = s$zoom, at = Sys.time()))
+      preset(list(status = s$status, years = s$years, operators = s$operators,
+                  unknown = s$unknown, homes = s$homes, at = Sys.time()))
+      camera(list(center = s$center, zoom = s$zoom,
+                  highlight = s$highlight, at = Sys.time()))
       session$sendCustomMessage("story-active", session$ns(paste0("stop_", i)))
     }
     
@@ -49,8 +51,9 @@ mod_story_server <- function(id, stops, preset, camera, year_limits, home_view) 
     observeEvent(input$reset, {
       current(0)
       preset(list(status = names(status_colours), years = year_limits,
-                  operators = character(0), at = Sys.time()))
-      camera(c(home_view, list(at = Sys.time())))
+                  operators = character(0), unknown = TRUE, homes = FALSE,
+                  at = Sys.time()))
+      camera(c(home_view, list(highlight = character(0), at = Sys.time())))
       session$sendCustomMessage("story-active", "")
     })
     

@@ -2,10 +2,11 @@
 # File:    app/app.R
 # Project: Wells Under the City (edmonton-wells)
 # Purpose: Shiny dashboard: header with live KPI tiles, filter
-#          sidebar, the well map with story mode and a floating
-#          insights panel. All numbers are computed from the data
-#          and the current filters. Story mode drives the filters
-#          and camera through shared reactive values.
+#          sidebar, the map (wells, new-home permits, story
+#          highlights) with story mode and a collapsible insights
+#          panel. All numbers are computed from the data and the
+#          current filters. Story mode drives the filters and
+#          camera through shared reactive values.
 # Author:  Abhi Patel
 # ==============================================================
 
@@ -14,9 +15,10 @@ library(bslib)
 library(mapgl)
 library(sf)
 
-wells <- readRDS("data/wells.rds")
-city  <- readRDS("data/city_boundary.rds")
-years <- range(wells$spud_year, na.rm = TRUE)
+wells   <- readRDS("data/wells.rds")
+permits <- readRDS("data/permits.rds")
+city    <- readRDS("data/city_boundary.rds")
+years   <- range(wells$spud_year, na.rm = TRUE)
 
 read_app_csv <- function(name) {
   read.csv(file.path("data", paste0(name, ".csv")),
@@ -32,6 +34,11 @@ stops <- story_stops(
   near_status = read.csv("data/homes_near_wells_by_status.csv"),
   year_limits = years
 )
+
+highlight_wells <- wells[
+  wells$licence %in% unique(unlist(lapply(stops, `[[`, "highlight"))),
+  "licence"
+]
 
 asset <- function(file) {
   paste0(file, "?v=", as.integer(file.mtime(file.path("www", file))))
@@ -110,15 +117,22 @@ server <- function(input, output, session) {
   camera <- reactiveVal(NULL)
   
   filters <- mod_filters_server("filters", wells, preset)
-  mod_map_server("map", wells, city, filters,
-                 open_popup = reactive(input$map_open_popup),
-                 camera     = camera)
+  mod_map_server(
+    "map",
+    wells           = wells,
+    city            = city,
+    permits         = permits,
+    highlight_wells = highlight_wells,
+    filters         = filters,
+    open_popup      = reactive(input$map_open_popup),
+    camera          = camera
+  )
   mod_insights_server("insights", wells, filters)
   mod_story_server("story", stops, preset, camera, years, home_view)
   
   kpis <- reactive({
     f <- filters()
-    kpi_values(wells, f$status, f$years, f$operators)
+    kpi_values(wells, f$status, f$years, f$operators, f$unknown)
   })
   fmt <- function(x) format(x, big.mark = ",")
   

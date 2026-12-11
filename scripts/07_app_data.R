@@ -1,10 +1,11 @@
 # ==============================================================
 # File:    scripts/07_app_data.R
 # Project: Wells Under the City (edmonton-wells)
-# Purpose: Writes compact, display-ready data for the Shiny app
-#          (lat/long, popup HTML tagged with the well's licence,
-#          filter year, draw order), the story-mode anchor points
-#          (wells by licence plus the Secord permit centroid),
+# Purpose: Writes compact, display-ready data for the Shiny app:
+#          wells (lat/long, licence-tagged popups, filter year,
+#          draw order), new-home permits 2018-2023 (permit-tagged
+#          popups without street addresses, nearest-well status
+#          shown as a coloured pill), story-mode anchor points,
 #          and copies the shared palette into the app.
 # Author:  Abhi Patel
 # ==============================================================
@@ -16,6 +17,14 @@ invisible(lapply(
 
 draw_order <- c("Reclaimed", "Other", "Abandoned", "Active", "Inactive", "Orphan")
 
+status_pill <- function(status, label = toupper(status)) {
+  col <- status_colours[status]
+  paste0(
+    "<span class='pill pill-", tolower(status),
+    "' style='background:", col, "33; color:", col, "'>", label, "</span>"
+  )
+}
+
 wells_app <- st_read(file.path(paths$processed, "wells_capital_region.gpkg"), quiet = TRUE) |>
   st_transform(crs_display) |>
   mutate(
@@ -24,11 +33,12 @@ wells_app <- st_read(file.path(paths$processed, "wells_capital_region.gpkg"), qu
     popup = paste0(
       "<div class='popup' data-licence='", licence, "'>",
       "<div class='popup-title'>", licensee, "</div>",
-      "<div class='popup-row'>Status: <span class='pill pill-", tolower(status),
-      "' style='background:", status_colours[status], "33; color:", status_colours[status], "'>",
-      toupper(status),
-      ifelse(is.na(owa_stage), "", paste0(" (", owa_stage, ")")),
-      "</span></div>",
+      "<div class='popup-row'>Status: ",
+      status_pill(status, paste0(
+        toupper(status),
+        ifelse(is.na(owa_stage), "", paste0(" (", owa_stage, ")"))
+      )),
+      "</div>",
       "<div class='popup-row'>Drilled: <b>",
       ifelse(is.na(spud_date), "unknown", format(spud_date, "%Y-%m-%d")), "</b></div>",
       "<div class='popup-row'>Licence: <b>", licence, "</b> &middot; ", location, "</div>",
@@ -37,6 +47,30 @@ wells_app <- st_read(file.path(paths$processed, "wells_capital_region.gpkg"), qu
   ) |>
   select(licence, licensee, status, spud_year, spud_year_filter, popup) |>
   arrange(match(status, draw_order))
+
+permits_source <- st_read(file.path(paths$processed, "permits_new_homes.gpkg"), quiet = TRUE)
+
+permits_app <- permits_source |>
+  filter(period == "Analysis window") |>
+  st_transform(crs_display) |>
+  mutate(
+    hood  = tools::toTitleCase(tolower(coalesce(neighbourhood, "unknown"))),
+    popup = paste0(
+      "<div class='popup' data-permit='", row_id, "'>",
+      "<div class='popup-title'>New Home Permit</div>",
+      "<div class='popup-row'>Issued: <b>", format(issue_date, "%Y-%m-%d"), "</b> &middot; ",
+      units_added, ifelse(units_added == 1, " unit", " units"), "</div>",
+      "<div class='popup-row'>Nearest well: <b>", round(nearest_dist_m), " m</b> ",
+      status_pill(nearest_status), "</div>",
+      "<div class='popup-row'>Neighbourhood: <b>", hood, "</b></div>",
+      "</div>"
+    )
+  ) |>
+  select(row_id, popup)
+
+if (anyNA(permits_source$nearest_status[permits_source$period == "Analysis window"])) {
+  stop("Some 2018-2023 permits have no nearest-well status")
+}
 
 anchor_licences <- c(
   first_well    = "X0000428",
@@ -66,7 +100,7 @@ licence_anchors <- tibble::tibble(
     by = "licence"
   )
 
-secord_xy <- st_read(file.path(paths$processed, "permits_new_homes.gpkg"), quiet = TRUE) |>
+secord_xy <- permits_source |>
   filter(neighbourhood == "SECORD", period == "Analysis window", nearest_dist_m <= 100) |>
   st_transform(crs_display) |>
   st_union() |>
@@ -86,13 +120,13 @@ city_app <- st_read(file.path(paths$processed, "city_boundary.gpkg"), quiet = TR
   st_cast("MULTILINESTRING")
 
 dir.create(file.path(paths$app_data), showWarnings = FALSE, recursive = TRUE)
-saveRDS(wells_app, file.path(paths$app_data, "wells.rds"))
-saveRDS(city_app,  file.path(paths$app_data, "city_boundary.rds"))
+saveRDS(wells_app,   file.path(paths$app_data, "wells.rds"))
+saveRDS(permits_app, file.path(paths$app_data, "permits.rds"))
+saveRDS(city_app,    file.path(paths$app_data, "city_boundary.rds"))
 write.csv(story_anchors, file.path(paths$app_data, "story_anchors.csv"), row.names = FALSE)
 
 dir.create(here::here("app", "R"), showWarnings = FALSE)
 file.copy(here::here("R", "palette.R"), here::here("app", "R", "palette.R"), overwrite = TRUE)
 
-message("App data: ", nrow(wells_app), " wells, ",
-        round(file.size(file.path(paths$app_data, "wells.rds")) / 1e6, 1), " MB; ",
+message("App data: ", nrow(wells_app), " wells, ", nrow(permits_app), " permits, ",
         nrow(story_anchors), " story anchors")

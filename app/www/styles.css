@@ -3,8 +3,8 @@
    Project: Wells Under the City (edmonton-wells)
    Purpose: Dark analytics theme: header and KPI tiles, fixed-
             width filter panel sections, status badges, histogram
-            and slider, operator search with a dropdown matched to
-            the input width, action buttons, map card, story mode,
+            and slider, operator search, map layer switches,
+            action buttons, map card, story mode, collapsible
             insights panel, controls, popups.
    ============================================================== */
 
@@ -404,6 +404,46 @@ body {
   background: #1E2A38;
 }
 
+/* ---------- Map layer switches ---------- */
+
+.filter-section .form-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+  margin: 0 0 8px;
+  padding-left: 0;
+}
+
+.filter-section .form-switch:last-child {
+  margin-bottom: 0;
+}
+
+.filter-section .form-switch .form-check-input {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 16px;
+  margin: 0;
+  background-color: #2A3646;
+  border-color: #3A4757;
+  cursor: pointer;
+}
+
+.filter-section .form-switch .form-check-input:checked {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.filter-section .form-switch .form-check-label {
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.layer-label {
+  display: inline-flex;
+  align-items: center;
+}
+
 /* ---------- Action buttons ---------- */
 
 .filter-actions {
@@ -547,13 +587,64 @@ body {
   display: flex;
   gap: 20px;
   width: min(760px, calc(100% - 160px));
-  padding: 14px 18px;
+  padding: 14px 40px 14px 18px;
   transform: translateX(-50%);
   background: rgba(19, 27, 36, 0.92);
   border: 1px solid var(--panel-border);
   border-radius: 12px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(6px);
+}
+
+.insights-toggle {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 0.65rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.insights-toggle:hover {
+  color: #FFFFFF;
+  background: #1E2A38;
+}
+
+.insights-toggle i {
+  transition: transform 0.15s ease;
+}
+
+.insights-collapsed-label {
+  display: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.insights-panel.collapsed {
+  width: auto;
+  padding: 8px 40px 8px 14px;
+}
+
+.insights-panel.collapsed .insight,
+.insights-panel.collapsed .insight-divider {
+  display: none;
+}
+
+.insights-panel.collapsed .insights-collapsed-label {
+  display: block;
+}
+
+.insights-panel.collapsed .insights-toggle i {
+  transform: rotate(180deg);
 }
 
 .insight {

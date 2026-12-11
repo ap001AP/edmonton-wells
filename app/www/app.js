@@ -1,15 +1,23 @@
 /* ==============================================================
    File:    app/www/app.js
    Project: Wells Under the City (edmonton-wells)
-   Purpose: Browser-side helpers. Reports which well's popup is
-            open (by licence), closes popups whose well has been
-            filtered off the map, and highlights the active story
-            stop.
+   Purpose: Browser-side helpers. Reports which popup is open
+            (a well by licence, or a permit as "permit:<id>"),
+            closes popups whose feature has left the map, and
+            highlights the active story stop.
    ============================================================== */
 
 function reportOpenPopup() {
   var popup = document.querySelector(".maplibregl-popup .popup");
-  Shiny.setInputValue("map_open_popup", popup ? popup.dataset.licence : null);
+  var id = null;
+  if (popup) {
+    if (popup.dataset.licence) {
+      id = popup.dataset.licence;
+    } else if (popup.dataset.permit) {
+      id = "permit:" + popup.dataset.permit;
+    }
+  }
+  Shiny.setInputValue("map_open_popup", id);
 }
 
 $(document).on("shiny:connected", function () {

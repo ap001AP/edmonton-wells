@@ -2,11 +2,11 @@
 # File:    tests/testthat/test-app.R
 # Project: Wells Under the City (edmonton-wells)
 # Purpose: Tests the app's single filter definition: browser
-#          expression, R filtering, popup visibility, the play
-#          window, badge and KPI counts, the drilled-year
-#          histogram, decade and status-breakdown panels, story
-#          stops built from data, unknown-year handling, and the
-#          app data bundle.
+#          expressions, R filtering with and without unknown drill
+#          years, popup visibility for wells and permits, the play
+#          window, badge and KPI counts, histogram, decade and
+#          status-breakdown panels, story stops (presets, layers,
+#          highlights) built from data, and the app data bundle.
 # Author:  Abhi Patel
 # ==============================================================
 
@@ -46,6 +46,7 @@ test_that("filter expression has statuses, year range, and optional operators", 
   expect_equal(expr[[3]][[3]][[2]][[3]], 1950)
   expect_length(expr, 3)
   expect_length(well_filter_expr("Orphan", c(1950, 1960), "A"), 4)
+  expect_equal(well_filter_expr("Orphan", c(1950, 1960), include_unknown = FALSE)[[3]][[1]], "all")
 })
 
 test_that("filtering applies status, year range, unknown years, and operators", {
@@ -53,13 +54,17 @@ test_that("filtering applies status, year range, unknown years, and operators", 
   expect_equal(count_visible(wells, c("Orphan", "Reclaimed"), c(1940, 2000)), 2)
   expect_equal(count_visible(wells, c("Orphan", "Active"), c(1900, 2026), "A"), 2)
   expect_equal(count_visible(wells, character(0), c(1900, 2026)), 0)
+  expect_equal(count_visible(wells, c("Orphan", "Reclaimed"), c(1940, 2000),
+                             include_unknown = FALSE), 1)
 })
 
-test_that("a popup stays open only while its well is still shown", {
+test_that("a popup stays open only while its well or permit is still shown", {
   wells <- fixture_wells()
   expect_true(popup_still_visible("4", wells, "Reclaimed", c(1900, 2026)))
   expect_false(popup_still_visible("1", wells, "Reclaimed", c(1900, 2026)))
   expect_true(popup_still_visible(NULL, wells, character(0), c(1900, 2026)))
+  expect_true(popup_still_visible("permit:7", wells, character(0), c(1900, 2026), homes = TRUE))
+  expect_false(popup_still_visible("permit:7", wells, character(0), c(1900, 2026), homes = FALSE))
 })
 
 test_that("play runs within the selected window, or to the end from a single year", {
@@ -114,13 +119,20 @@ test_that("story stops are complete and valid", {
   expect_true(all(vapply(stops, \(s) length(s$center) == 2 && !anyNA(s$center), logical(1))))
 })
 
-test_that("story captions and presets are built from the data", {
+test_that("story captions, presets, layers and highlights are built from the data", {
   stops <- fixture_story()
   expect_equal(stops[[1]]$title, "1897: The First Well")
+  expect_false(stops[[1]]$unknown)
+  expect_equal(stops[[1]]$highlight, "X0000428")
   expect_equal(stops[[4]]$title, "Same Company, 68 Years Apart")
   expect_match(stops[[4]]$caption, "1,009")
   expect_equal(stops[[4]]$operators, "Long Run Exploration Ltd.")
+  expect_true(stops[[5]]$homes)
   expect_match(stops[[5]]$caption, "984 of 990")
+})
+
+test_that("highlight expression lists the story wells as an array", {
+  expect_equal(highlight_filter_expr("X0000428")[[3]], list("literal", list("X0000428")))
 })
 
 test_that("app data bundle matches the pipeline", {
@@ -136,4 +148,8 @@ test_that("app data bundle matches the pipeline", {
                       colClasses = c(licence = "character"))
   expect_equal(nrow(anchors), 6)
   expect_false(anyNA(anchors$lon))
+  
+  permits <- readRDS(here::here("app", "data", "permits.rds"))
+  expect_equal(nrow(permits), 23980)
+  expect_true(all(grepl("data-permit='", permits$popup, fixed = TRUE)))
 })

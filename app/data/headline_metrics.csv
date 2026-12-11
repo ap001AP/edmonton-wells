@@ -5,3 +5,5 @@
 "homes_permits_near_wells",990,"New-home permits 2018-2023 within 100 m of a well"
 "homes_units_near_wells",1271,"New housing units 2018-2023 within 100 m of a well"
 "wells_in_city",548,"Wells inside City of Edmonton limits"
+"pct_orphans_drilled_recent",55.7,"Share of current orphans (known drill year) drilled 2000 or later"
+"pct_all_drilled_recent",28.8,"Share of all wells (known drill year) drilled 2000 or later"

@@ -1,0 +1,75 @@
+---
+title: "Wells Under the City"
+subtitle: "Oil and gas wells around Edmonton: key findings"
+author: "Abhi Patel"
+date: 2026-12-10
+date-format: "MMMM YYYY"
+format:
+  html:
+    embed-resources: true
+    theme: cosmo
+    toc: false
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+library(here)
+
+read_app <- function(name) read.csv(here("app", "data", paste0(name, ".csv")))
+n        <- function(x, digits = 0) format(round(x, digits), big.mark = ",", nsmall = digits)
+title    <- function(x) tools::toTitleCase(tolower(x))
+
+metrics <- read_app("headline_metrics")
+m       <- function(name) metrics$value[metrics$metric == name]
+
+stages      <- read_app("orphan_stages")
+licensees   <- read_app("orphans_by_original_licensee")
+near_status <- read_app("homes_near_wells_by_status")
+hoods       <- read_app("homes_near_wells_by_neighbourhood")
+city        <- read_app("wells_in_city")
+
+stage  <- function(s) stages$wells[stages$owa_stage == s]
+city_n <- function(s) sum(city$wells[city$status == s])
+
+top2_wells <- sum(licensees$orphan_wells[1:2])
+top2_pct   <- sum(licensees$pct_of_orphans[1:2])
+
+near_reclaimed <- sum(near_status$permits[near_status$nearest_status == "Reclaimed"])
+near_abandoned <- sum(near_status$permits[near_status$nearest_status == "Abandoned"])
+near_live      <- sum(near_status$permits[near_status$nearest_status %in% c("Active", "Inactive", "Orphan")])
+```
+
+**In short:** there are `r n(m("orphan_wells"))` orphan oil and gas wells within 100 km of Edmonton. Most were drilled since 2000, and two failed companies account for nearly two-thirds of them. Inside the city, new neighbourhoods are being built on old oil land that has already been cleaned up, not next to active, idle or orphan wells.
+
+An **orphan well** is a well whose owner went bankrupt or no longer exists, leaving no company responsible for plugging it and restoring the land. In Alberta these pass to the Orphan Well Association (OWA), an industry-funded body that does the cleanup.
+
+## Findings
+
+**1. One in twelve wells around Edmonton is an orphan.**
+Of `r n(m("wells_total"))` drilled oil and gas wells within 100 km, `r n(m("orphan_wells"))` are current orphans. `r n(stage("Awaiting decommissioning"))` of them have not yet been plugged. Counting inactive wells too, idle or orphaned wells outnumber active ones `r n(m("idle_to_active_ratio"), 2)` to 1.
+
+**2. Two companies left nearly two-thirds of the orphans.**
+`r title(licensees$owa_licensee[1])` (`r n(licensees$orphan_wells[1])` wells) and `r title(licensees$owa_licensee[2])` (`r n(licensees$orphan_wells[2])`) together account for `r n(top2_wells)` orphans, or `r n(top2_pct, 1)`% of the total. Orphans arrive in waves when large operators fail, not as a steady trickle.
+
+**3. Orphans are mostly recent wells, not old ones.**
+`r n(m("pct_orphans_drilled_recent"), 1)`% of orphan wells were drilled in 2000 or later, compared with `r n(m("pct_all_drilled_recent"), 1)`% of all wells in the region, making orphans about `r n(m("pct_orphans_drilled_recent") / m("pct_all_drilled_recent"), 1)` times as likely to be recent. The orphan problem near Edmonton comes mainly from wells drilled since 2000, not from the 1950s boom.
+
+**4. New homes are being built on old oil land, but almost all of it is cleaned up.**
+Between 2018 and 2023, `r n(m("homes_units_near_wells"))` new housing units (`r n(m("homes_permits_near_wells"))` permits) were approved within 100 m of a well. Of those permits, `r n(near_reclaimed)` were nearest to a reclaimed well, `r n(near_abandoned)` to an abandoned well, and `r n(near_live)` to an active, inactive or orphan well. The neighbourhoods with the most new units near wells are `r title(hoods$neighbourhood[1])`, `r title(hoods$neighbourhood[2])` and `r title(hoods$neighbourhood[3])`, on the city's west and southwest edges, where the map shows a band of older wells running through areas now under development.
+
+**5. There are `r n(m("wells_in_city"))` wells inside city limits.**
+`r n(city_n("Reclaimed"))` are reclaimed, `r n(city_n("Abandoned"))` abandoned, `r n(city_n("Active"))` active, `r n(city_n("Inactive"))` inactive and `r n(city_n("Orphan"))` orphans. Most of the city's oil history is already under its neighbourhoods.
+
+## Caveats
+
+- **"Active" means the operating mode the licensee reports,** not confirmed recent production.
+- **Distances use permit parcel points, not building footprints.** They describe proximity only and say nothing about compliance with the AER's 5 m setback for abandoned wells (Directive 079).
+- **Home counts cover 2018–2023,** when 95–99% of new-home permits are geocoded. More recent permits are mostly not yet geocoded and are excluded.
+- **Orphan status comes from the OWA inventory:** a well is a current orphan if its OWA department is not Closed. Wells under OWA care but not designated orphans (e.g. AlphaBow Energy sites) are not counted.
+- **"Drilled since 2000"** uses each well's spud date; the 4 orphans with no recorded spud date are excluded from that comparison.
+- **Data is a December 2026 snapshot** of AER ST37, the OWA inventory and City of Edmonton permits. Counts change monthly.
+
+*Data: Alberta Energy Regulator ST37, Orphan Well Association, City of Edmonton Open Data. Independent analysis, not affiliated with the City of Edmonton or the AER. Methods, tests and validation reports are in the project repository.*

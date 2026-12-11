@@ -20,9 +20,12 @@ tables <- list(
   well_status_counts                = run_sql(con, "well_status_counts"),
   orphan_stages                     = run_sql(con, "orphan_stages"),
   orphans_by_original_licensee      = run_sql(con, "orphans_by_original_licensee"),
+  orphans_by_decade                 = run_sql(con, "orphans_by_decade"),
+  orphans_recent_share              = run_sql(con, "orphans_recent_share", list(2000)),
   wells_in_city                     = run_sql(con, "wells_in_city"),
   homes_by_distance                 = run_sql(con, "homes_by_distance"),
-  homes_near_wells_by_neighbourhood = run_sql(con, "homes_near_wells_by_neighbourhood", list(100))
+  homes_near_wells_by_neighbourhood = run_sql(con, "homes_near_wells_by_neighbourhood", list(100)),
+  homes_near_wells_by_status        = run_sql(con, "homes_near_wells_by_status", list(100))
 )
 
 dbDisconnect(con, shutdown = TRUE)

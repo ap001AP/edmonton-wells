@@ -49,6 +49,9 @@ Validation reports for every processed dataset are in `reports/`.
 | `02_clean_wells.R` | `wells_st37.gpkg`: drilled oil and gas wells within 100 km of Edmonton |
 | `03_clean_orphans.R` | `wells_capital_region.gpkg`: final well layer with OWA orphan status |
 | `04_city_layers.R` | `permits_new_homes.gpkg`, `city_boundary.gpkg` |
+| `05_build_db.R` | DuckDB database with wells, permits and the city boundary |
+| `06_analysis.R` | `headline_metrics.csv` and summary tables in `app/data/` |
+| `07_app_data.R` | `wells.rds`, `permits.rds`, `city_boundary.rds`, `story_anchors.csv` in `app/data/` |
 
 **Well funnel:** 541,952 licences → 482,615 drilled → 482,017 oil and gas → 30,651 within 100 km.
 
@@ -122,9 +125,14 @@ Validation reports for every processed dataset are in `reports/`.
 - **Distance bands:** 0–25, 25–50, 50–100, 100–250, 250 m+ (upper edge inclusive).
 - **Nearest well:** measured to the nearest well of any status in EPSG:3400 (metres); the
   nearest well's status is recorded so results can be broken down by status.
+- **Dashboard homes layer:** shows the 23,980 geocoded new-home permits from the 2018–2023
+  analysis window only. Popups show issue date, units, nearest-well distance and status, and
+  neighbourhood, but no street address: placing specific homes next to wells on a public map
+  doesn't require identifying them.
 
 ## Backlog
 
+- Add a depth range filter from `Final_Total_Depth`.
 - Decode `Status_Fluid` codes using the AER code conversion file (oil vs gas colours; revisit
   "Other" wells).
 - Fill missing 2025–26 permit coordinates by matching addresses to City of Edmonton address

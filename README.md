@@ -109,8 +109,8 @@ Testing was the priority throughout. A map is only as trustworthy as the cleanin
 
 ```
 scripts/01_download.R      Download the City of Edmonton permits and boundary (Socrata API)
-scripts/02_clean_wells.R   Clean the AER ST37 geodatabase → wells_st37.gpkg
-scripts/03_clean_orphans.R Join the OWA orphan inventory, clip to the region → wells_capital_region.gpkg
+scripts/02_clean_wells.R   Clean the AER ST37 geodatabase, keep drilled oil and gas wells within 100 km → wells_st37.gpkg
+scripts/03_clean_orphans.R Join the OWA orphan inventory to set orphan status → wells_capital_region.gpkg
 scripts/04_city_layers.R   Clean new-home permits and the city boundary
 scripts/05_build_db.R      Load everything into DuckDB
 scripts/06_analysis.R      Run the SQL, write headline metrics and tables

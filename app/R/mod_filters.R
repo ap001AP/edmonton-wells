@@ -6,7 +6,8 @@
 #          slider and play/pause (animates within the selected
 #          window and resumes after a pause); operator search
 #          (dropdown floats over the page); data source with
-#          Clear filters and GeoJSON download.
+#          Clear filters and GeoJSON download. Applies filter
+#          presets sent by story mode.
 # Author:  Abhi Patel
 # ==============================================================
 
@@ -81,7 +82,7 @@ mod_filters_ui <- function(id, years) {
   )
 }
 
-mod_filters_server <- function(id, wells) {
+mod_filters_server <- function(id, wells, preset = reactiveVal(NULL)) {
   moduleServer(id, function(input, output, session) {
     all_statuses <- rev(status_draw_order)
     year_limits  <- range(wells$spud_year, na.rm = TRUE)
@@ -142,6 +143,14 @@ mod_filters_server <- function(id, wells) {
       set_play_button(FALSE)
     }
     
+    apply_filters <- function(status, years, operators) {
+      stop_playing()
+      updateCheckboxGroupInput(session, "status", selected = status)
+      updateSliderInput(session, "years", value = years)
+      updateSelectizeInput(session, "operators", choices = op_choices,
+                           selected = operators, server = TRUE)
+    }
+    
     observeEvent(input$play, {
       if (play$on) {
         stop_playing(paused = TRUE)
@@ -178,12 +187,13 @@ mod_filters_server <- function(id, wells) {
     })
     
     observeEvent(input$clear, {
-      stop_playing()
-      updateCheckboxGroupInput(session, "status", selected = all_statuses)
-      updateSliderInput(session, "years", value = year_limits)
-      updateSelectizeInput(session, "operators", choices = op_choices,
-                           selected = character(0), server = TRUE)
+      apply_filters(all_statuses, year_limits, character(0))
     })
+    
+    observeEvent(preset(), {
+      p <- preset()
+      apply_filters(p$status, p$years, p$operators)
+    }, ignoreNULL = TRUE)
     
     output$download <- downloadHandler(
       filename = function() paste0("edmonton-wells-", Sys.Date(), ".geojson"),

@@ -2,11 +2,10 @@
 # File:    app/app.R
 # Project: Wells Under the City (edmonton-wells)
 # Purpose: Shiny dashboard: header with live KPI tiles, filter
-#          sidebar (status, year range, operator, data source),
-#          the well map, and a floating insights panel. All
-#          numbers are computed from the data and the current
-#          filters. Static assets are cache-busted; busy
-#          indicators are off because outputs update instantly.
+#          sidebar, the well map with story mode and a floating
+#          insights panel. All numbers are computed from the data
+#          and the current filters. Story mode drives the filters
+#          and camera through shared reactive values.
 # Author:  Abhi Patel
 # ==============================================================
 
@@ -18,6 +17,21 @@ library(sf)
 wells <- readRDS("data/wells.rds")
 city  <- readRDS("data/city_boundary.rds")
 years <- range(wells$spud_year, na.rm = TRUE)
+
+read_app_csv <- function(name) {
+  read.csv(file.path("data", paste0(name, ".csv")),
+           colClasses = c(licence = "character"))
+}
+
+home_view <- list(center = c(-113.4938, 53.5461), zoom = 8)
+
+stops <- story_stops(
+  anchors     = read_app_csv("story_anchors"),
+  metrics     = read.csv("data/headline_metrics.csv"),
+  licensees   = read.csv("data/orphans_by_original_licensee.csv"),
+  near_status = read.csv("data/homes_near_wells_by_status.csv"),
+  year_limits = years
+)
 
 asset <- function(file) {
   paste0(file, "?v=", as.integer(file.mtime(file.path("www", file))))
@@ -84,6 +98,7 @@ ui <- page_fillable(
         padding = 0,
         class = "map-body",
         mod_map_ui("map"),
+        mod_story_ui("story", stops),
         mod_insights_ui("insights")
       )
     )
@@ -91,10 +106,15 @@ ui <- page_fillable(
 )
 
 server <- function(input, output, session) {
-  filters <- mod_filters_server("filters", wells)
+  preset <- reactiveVal(NULL)
+  camera <- reactiveVal(NULL)
+  
+  filters <- mod_filters_server("filters", wells, preset)
   mod_map_server("map", wells, city, filters,
-                 open_popup = reactive(input$map_open_popup))
+                 open_popup = reactive(input$map_open_popup),
+                 camera     = camera)
   mod_insights_server("insights", wells, filters)
+  mod_story_server("story", stops, preset, camera, years, home_view)
   
   kpis <- reactive({
     f <- filters()

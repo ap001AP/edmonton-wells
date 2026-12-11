@@ -4,8 +4,9 @@
 # Purpose: Tests the app's single filter definition: browser
 #          expression, R filtering, popup visibility, the play
 #          window, badge and KPI counts, the drilled-year
-#          histogram, decade and status-breakdown panels,
-#          unknown-year handling, and the app data bundle.
+#          histogram, decade and status-breakdown panels, story
+#          stops built from data, unknown-year handling, and the
+#          app data bundle.
 # Author:  Abhi Patel
 # ==============================================================
 
@@ -15,6 +16,27 @@ fixture_wells <- function() {
     status           = c("Orphan", "Orphan", "Active", "Reclaimed"),
     spud_year_filter = c(1950L, 2010L, 1950L, unknown_year),
     licensee         = c("A", "B", "A", "A")
+  )
+}
+
+fixture_story <- function() {
+  story_stops(
+    anchors = tibble::tibble(
+      id        = c("first_well", "leduc", "redwater", "long_run_1949", "long_run_2017", "secord"),
+      licence   = c("X0000428", "B0001534", "0482387", "0000084", "0482387", NA),
+      licensee  = c("Geological Survey Of Canada", "Imperial", "Long Run Exploration Ltd.",
+                    "Long Run Exploration Ltd.", "Long Run Exploration Ltd.", NA),
+      spud_year = c(1897L, 1946L, 2017L, 1949L, 2017L, NA),
+      lon       = c(-112.39, -113.7, -113.05, -113.08, -113.05, -113.70),
+      lat       = c(54.00, 53.3, 53.86, 53.93, 53.86, 53.53)
+    ),
+    metrics     = tibble::tibble(metric = "orphan_wells", value = 2503),
+    licensees   = tibble::tibble(owa_licensee   = c("LONG RUN EXPLORATION LTD", "OTHER CO"),
+                                 orphan_wells   = c(1009, 5),
+                                 pct_of_orphans = c(40.3, 0.2)),
+    near_status = tibble::tibble(nearest_status = c("Reclaimed", "Abandoned"),
+                                 permits        = c(984, 6)),
+    year_limits = c(1897, 2026)
   )
 }
 
@@ -85,6 +107,22 @@ test_that("status breakdown gives shares that sum to 100", {
   expect_true(all(status_breakdown(fixture_wells()[0, ])$pct == 0))
 })
 
+test_that("story stops are complete and valid", {
+  stops <- fixture_story()
+  expect_length(stops, 5)
+  expect_true(all(vapply(stops, \(s) all(s$status %in% names(status_colours)), logical(1))))
+  expect_true(all(vapply(stops, \(s) length(s$center) == 2 && !anyNA(s$center), logical(1))))
+})
+
+test_that("story captions and presets are built from the data", {
+  stops <- fixture_story()
+  expect_equal(stops[[1]]$title, "1897: The First Well")
+  expect_equal(stops[[4]]$title, "Same Company, 68 Years Apart")
+  expect_match(stops[[4]]$caption, "1,009")
+  expect_equal(stops[[4]]$operators, "Long Run Exploration Ltd.")
+  expect_match(stops[[5]]$caption, "984 of 990")
+})
+
 test_that("app data bundle matches the pipeline", {
   path <- here::here("app", "data", "wells.rds")
   skip_if_not(file.exists(path), "app data not built")
@@ -93,4 +131,9 @@ test_that("app data bundle matches the pipeline", {
   expect_true(all(wells$status %in% names(status_colours)))
   expect_equal(wells$spud_year_filter == unknown_year, is.na(wells$spud_year))
   expect_true(all(grepl("data-licence='", wells$popup, fixed = TRUE)))
+  
+  anchors <- read.csv(here::here("app", "data", "story_anchors.csv"),
+                      colClasses = c(licence = "character"))
+  expect_equal(nrow(anchors), 6)
+  expect_false(anyNA(anchors$lon))
 })

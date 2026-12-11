@@ -5,7 +5,8 @@
 #          changes are applied client-side through a map proxy so
 #          the map never re-renders or loses its position. An open
 #          popup is closed only when its well is filtered out.
-#          Reclaimed wells are drawn softer so they recede.
+#          Flies to camera targets sent by story mode. Reclaimed
+#          wells are drawn softer so they recede.
 # Author:  Abhi Patel
 # ==============================================================
 
@@ -13,7 +14,8 @@ mod_map_ui <- function(id) {
   maplibreOutput(NS(id, "map"), height = "100%")
 }
 
-mod_map_server <- function(id, wells, city, filters, open_popup) {
+mod_map_server <- function(id, wells, city, filters, open_popup,
+                           camera = reactiveVal(NULL)) {
   moduleServer(id, function(input, output, session) {
     output$map <- renderMaplibre({
       maplibre(
@@ -51,5 +53,11 @@ mod_map_server <- function(id, wells, city, filters, open_popup) {
       maplibre_proxy("map") |>
         set_filter("wells", well_filter_expr(f$status, f$years, f$operators))
     }, ignoreInit = TRUE)
+    
+    observeEvent(camera(), {
+      target <- camera()
+      maplibre_proxy("map") |>
+        fly_to(center = target$center, zoom = target$zoom)
+    }, ignoreNULL = TRUE)
   })
 }

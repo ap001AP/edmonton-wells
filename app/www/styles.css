@@ -2,10 +2,12 @@
    File:    app/www/styles.css
    Project: Wells Under the City (edmonton-wells)
    Purpose: Dark analytics theme: header and KPI tiles, fixed-
-            width filter panel sections, status badges, histogram
-            and slider, operator search, map layer switches,
-            action buttons, map card, story mode, collapsible
-            insights panel, controls, popups.
+            width filter panel sections with a slim scrollbar when
+            space is short, status badges, histogram and slider,
+            operator search, map layer switches, action buttons,
+            map card, story mode, collapsible insights panel,
+            controls, popups, and compact spacing for short
+            screens.
    ============================================================== */
 
 :root {
@@ -121,11 +123,25 @@ body {
 .filters-panel > .sidebar-content {
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: #2A3646 transparent;
 }
 
 .filters-panel > .sidebar-content::-webkit-scrollbar {
-  display: none;
+  width: 6px;
+}
+
+.filters-panel > .sidebar-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.filters-panel > .sidebar-content::-webkit-scrollbar-thumb {
+  background: #2A3646;
+  border-radius: 3px;
+}
+
+.filters-panel > .sidebar-content::-webkit-scrollbar-thumb:hover {
+  background: #3A4757;
 }
 
 .bslib-sidebar-resize-handle {
@@ -367,6 +383,10 @@ body {
 .selectize-input input {
   font-size: 0.82rem !important;
   color: var(--text) !important;
+}
+
+.selectize-input:not(.has-items) input {
+  width: 100% !important;
 }
 
 .selectize-input .item {
@@ -815,4 +835,28 @@ body {
   font-size: 0.72rem;
   font-weight: 600;
   border-radius: 6px;
+}
+
+/* ---------- Short screens ---------- */
+
+@media (max-height: 860px) {
+  .panel-title {
+    padding-bottom: 10px;
+  }
+
+  .filter-section {
+    padding: 10px 0;
+  }
+
+  .panel-label {
+    margin-bottom: 7px;
+  }
+
+  .shiny-input-checkboxgroup .shiny-options-group > div {
+    margin-bottom: 4px;
+  }
+
+  .caption {
+    margin-bottom: 8px;
+  }
 }
